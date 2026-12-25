@@ -1,0 +1,21 @@
+# В репозиторий идёт только то, что перечислено ниже: личные записи и огромные файлы сюда не попадут
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/docs/
+!/vera/
+
+__pycache__/
+*.log
+*.lnk
+# память, напоминания, адреса, любимые сайты, места значков
+/vera/*.json
+# старые пробы
+/vera/menu.png
+/vera/vera.ico
+/vera/vera_test.txt
+/vera/test_invoice.png
+/vera/make_invoice.ps1
+/vera/read_invoice.ps1
+/vera/voice/test_*
