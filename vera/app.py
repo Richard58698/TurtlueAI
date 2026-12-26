@@ -136,6 +136,8 @@ class App:
             self.jobs.put((self.turn, ("remind", self.reminders.get())))
             self.show()
             self.root.bell()
+        if self.state == "idle" and (hands := getattr(self, "hands", None)) and (agent := hands.crew.now()):
+            text = (agent.name, "Вернуть Тортиллу: скажите «Тортилла»")
         if self.state == "review" and self.deadline is None:
             text = ("Поправьте", "И нажмите Enter")
         if self.state == "listening" and time.time() - self.since > 2 and self.loudest < self.vera.QUIET:

@@ -35,6 +35,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, quote_plus, urlparse
 from xml.etree import ElementTree
 
+import agents
 import desk
 import letters
 import player
@@ -196,13 +197,15 @@ def chat(messages, tools=None):
                     yield "call", (call["function"]["name"], call["function"].get("arguments") or {})
 
 
-def study(material, step=lambda text: None):
+def study(material, step=lambda text: None, agent=None):
     """Answer a question about untrusted content. No tools here on purpose."""
+    reader = READER + (f"\n\n{agent.brief()}" if agent else "")
+
     def request(question, text, images=()):
         message = {"role": "user", "content": f"<материал>\n{text}\n</материал>\n\nПросьба пользователя: {question}"}
         if images:
             message["images"] = [base64.b64encode(i).decode() for i in images]
-        return (piece for kind, piece in chat([{"role": "system", "content": READER}, message]) if kind == "text")
+        return (piece for kind, piece in chat([{"role": "system", "content": reader}, message]) if kind == "text")
 
     text, notes = material.text, []
     if len(text) > CHUNK:
@@ -932,6 +935,8 @@ class Hands:
         self.sites = Notebook(Path(folder) / "sites.json")  # [["film", "netflix.com"], ["music", ...]]
         self.contacts = Notebook(Path(folder) / "contacts.json")  # [["анне", "anna@..."], ...]
         self.letter, self.show_letter = None, show_letter  # to, subject, body, to_name, known
+        self.crew = agents.Crew()  # who answers now: an agent or she herself
+        self.found = ""  # what this answer took from the web or from a file
         self.asking = None  # (kind, title): she has asked which site to use
         for item in list(self.timers.items):
             self.start_timer(item)
@@ -1314,14 +1319,15 @@ class Hands:
         return f"Запомнила почту: {who}, {address}."
 
     def write_letter(self, request):
-        request = self.origin if letters.WRITE.search(self.origin) else request
+        agent = self.crew.agent
+        request = self.origin if agent or letters.WRITE.search(self.origin) else request
         source = ""
         if letters.REPLY.search(request):
             self.step("Читаю письмо на экране")
             source = "".join(study(look_at_screen("Перепиши письмо, которое здесь открыто: от кого, тема и весь текст. Без пояснений.", self.own_window)))
         self.step("Пишу письмо")
         about = "; ".join(self.facts.items)
-        new = letters.write(self.compose, request, about, source)
+        new = letters.write(self.compose, request, about, source, agent.note if agent else "")
         found = letters.ADDRESS.findall(request)
         self.letter = {**new, "to": ", ".join(found) or self.find_contact(request), "known": f"{request} {about} {source}"}
         self.show_letter(dict(self.letter))
@@ -1520,6 +1526,8 @@ class Hands:
             return "Сейчас подтверждать нечего. Повторите просьбу, пожалуйста."
         order = re.sub(r"^((вера|тортил+а),? )?(пожалуйста,? )?", "", low)
         order = re.sub(r"^(ты )?(можешь|можете|сможешь|надо|нужно) (нажать|щ[её]лкнуть|кликнуть)", "нажми", order)
+        if re.fullmatch(r"покажи (мне )?рабочий стол|сверни вс[её]( окна)?", order):
+            return "computer", {"action": "show_desktop"}
         if re.fullmatch(r"сохрани( (документ|файл|работу|изменения))?", order):
             return "computer", {"action": "save"}
         if m := re.fullmatch(r"(?:открой|запусти|включи) (?:программу |папку |сайт )?(\S+(?: \S+)?)", order):
@@ -1567,7 +1575,24 @@ class Hands:
         return None
 
     def answer(self, history, wanted=lambda: True):
-        """Yield the answer to the last message piece by piece, doing what was asked on the way."""
+        """Yield the answer to the last message, by the agent the user has called or by Tortilla herself."""
+        said, self.found = history[-1]["content"], ""
+        if self.pending is None:
+            ready, request = self.crew.hear(said)
+            if ready:
+                yield ready
+                return
+            history = [*history[:-1], {"role": "user", "content": request}]
+        request = history[-1]["content"]
+        yield from self.respond(history, wanted)
+        if request in self.did:
+            self.did[said] = self.did[request]
+        agent = self.crew.agent
+        if agent and agent.result and self.found.strip() and wanted() and not (self.failed or self.pending):
+            yield " " + create_note(short_title(request), f"{request}\n\n{self.found.strip()}")
+
+    def respond(self, history, wanted):
+        """Yield the answer piece by piece, doing what was asked on the way."""
         said, rest, self.rest = history[-1]["content"], self.rest, None
         try:
             done = self.confirm(said)
@@ -1580,7 +1605,7 @@ class Hands:
                 return
             self.origin, self.learned = said, []
             steps = []
-            if len(VERBS.findall(said)) > 1 and not self.simple(history):
+            if not self.crew.agent and len(VERBS.findall(said)) > 1 and not self.simple(history):
                 self.step("Составляю план")
                 steps = make_plan(said, "\nО пользователе: " + "; ".join(self.facts.items) if self.facts.items else "")
             if len(steps) > 1:
@@ -1661,14 +1686,22 @@ class Hands:
             past.insert(0, message)
         about = " Обо мне: " + "; ".join(self.facts.items) + "." if self.facts.items else ""
         today = [{"role": "user", "content": f"Сегодня {now:%d.%m.%Y}, {day}.{about}"}, {"role": "assistant", "content": "Учту."}]
+        agent, tools = self.crew.agent, TOOLS
+        if agent:
+            today += [{"role": "user", "content": agent.brief()}, {"role": "assistant", "content": "Хорошо, работаю так."}]
+            tools = [t for t in TOOLS if agent.tools is None or t["function"]["name"] in agent.tools]
+        # what the model says next to a search is a guess made before the search: such agents speak only when it is clear
+        quiet = agent and (agent.tools is None or "web_search" in agent.tools)
         if plain:
             calls.extend(plain if isinstance(plain, list) else [plain])
         for before in () if plain else (past, []):  # the second time without the conversation
-            start, promised = "", False
-            for kind, value in chat(today + before + [{"role": "user", "content": said}], TOOLS):
+            start, promised, held = "", False, []
+            for kind, value in chat(today + before + [{"role": "user", "content": said}], tools):
                 if kind == "call":
                     if value not in calls:
                         calls.append(value)
+                elif quiet:
+                    held.append(value)
                 elif start is None:
                     yield value
                 else:  # hold the first sentence until it is clear that it is not an empty promise
@@ -1679,6 +1712,12 @@ class Hands:
                             continue
                         yield start
                         start = None
+            if quiet and not calls:
+                if agent.tools == {"web_search"} and len(said.split()) > 2:  # this one never answers from memory
+                    calls.append(("web_search", {"query": said}))
+                elif held:
+                    yield "".join(held)
+                    return
             if calls:
                 break
             if start and not promised and not PROMISE.match(start.strip()):
@@ -1703,8 +1742,9 @@ class Hands:
                 if isinstance(result, types.GeneratorType):
                     yield from result
                 elif isinstance(result, Material):
-                    for piece in study(result, self.step):
+                    for piece in study(result, self.step, agent):
                         learned += piece
+                        self.found += piece
                         yield piece
                     if name == "web_search":
                         source = re.sub(r"[\s\u00a0]", "", result.text + result.question).replace(",", ".")
@@ -1713,6 +1753,8 @@ class Hands:
                         yield (" Числа в этом ответе проверьте: в источнике я их не нашла." if odd
                                else " Перед расчётами сверьте цифры с источником." if re.search(r"цен|стоит|стоимост|курс|тариф|ставк", said.lower()) else "")
                 else:
+                    if name in ("web_search", "weather"):
+                        self.found += result
                     yield result
                 if self.pending:  # the rest would run before the user has agreed
                     return

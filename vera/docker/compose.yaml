@@ -1,7 +1,7 @@
-# Мозг Тортиллы в Docker. Окно, голос и микрофон остаются в Windows.
-# Запуск:    docker compose -f vera/docker/compose.yaml up -d
-# Остановка: docker compose -f vera/docker/compose.yaml down
-# После изменения Modelfile обновить копию:
+# Tortilla's brain in Docker. The window, the voice and the microphone stay in Windows.
+# Start: docker compose -f vera/docker/compose.yaml up -d
+# Stop:  docker compose -f vera/docker/compose.yaml down
+# After a change of the Modelfile, refresh the copy:
 #   docker exec vera-brain sh -c "cp -ru /windows-models/. /root/.ollama/models/"
 name: vera
 services:
@@ -10,14 +10,14 @@ services:
     container_name: vera-brain
     gpus: all
     ports:
-      - "127.0.0.1:11435:11434"  # только этот компьютер
+      - "127.0.0.1:11435:11434"  # this computer only
     volumes:
-      - models:/root/.ollama/models  # своя копия: через папку Windows модель загружается больше минуты
+      - models:/root/.ollama/models  # its own copy: from a Windows folder the model takes over a minute to load
       - ${USERPROFILE}/.ollama/models:/windows-models:ro
     environment:
       OLLAMA_NOPRUNE: "1"
       OLLAMA_FLASH_ATTENTION: "1"
-      OLLAMA_KV_CACHE_TYPE: q8_0  # память разговора занимает вдвое меньше места
+      OLLAMA_KV_CACHE_TYPE: q8_0  # the memory of the talk takes half the space
     restart: "no"
 volumes:
   models:
