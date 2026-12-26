@@ -1,54 +1,80 @@
 <p align="center">
-  <img src="docs/cover.png" alt="Тортилла, личная помощница для Windows" width="100%">
+  <img src="docs/cover.png" alt="Tortilla, a personal voice assistant for Windows" width="100%">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-11-181715?style=flat-square" alt="Windows 11">
   <img src="https://img.shields.io/badge/Python-3.12-cc785c?style=flat-square" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Ollama-qwen3--vl_8b-5db8a6?style=flat-square" alt="Ollama, qwen3-vl 8b">
-  <img src="https://img.shields.io/badge/NVIDIA-12_ГБ-e8a55a?style=flat-square" alt="NVIDIA, 12 ГБ">
+  <img src="https://img.shields.io/badge/NVIDIA-12_GB-e8a55a?style=flat-square" alt="NVIDIA, 12 GB">
 </p>
 
 <p align="center">
-  <a href="#что-умеет">Что умеет</a> ·
-  <a href="#установка">Установка</a> ·
-  <a href="#запуск">Запуск</a> ·
-  <a href="#черепашка">Черепашка</a> ·
-  <a href="#настройка-под-себя">Настройка</a>
+  <a href="#what-she-can-do">What she can do</a> ·
+  <a href="#agents">Agents</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="docs/guide.md">User guide</a> ·
+  <a href="docs/customizing.md">Customizing</a>
 </p>
 
-Тортилла слушает голос, отвечает женским голосом и сама выполняет дела на компьютере. Мозг, слух и речь работают на вашей видеокарте: подписка не нужна, разговоры не уходят в облако. В интернет она выходит, когда просьба этого требует: поиск, погода, курс валют, видео.
+Tortilla listens, answers with a female voice and does things on the computer herself. The language model, speech recognition and speech synthesis all run on your own graphics card: no subscription, and conversations are not sent to a cloud service. She goes online only when a request needs it, for example to search, check the weather or play a video.
+
+**She speaks Russian.** The interface, the voice and the prompts are in Russian; she can write e-mails in Czech, English, German and a few other languages.
 
 <p align="center">
-  <img src="docs/speak.png" alt="Тортилла отвечает голосом" width="32%">
-  <img src="docs/think.png" alt="Тортилла ищет в интернете" width="32%">
-  <img src="docs/letter.png" alt="Письмо на проверке перед отправкой" width="34%">
+  <img src="docs/speak.png" alt="Tortilla answering aloud" width="32%">
+  <img src="docs/think.png" alt="Tortilla searching the web" width="32%">
+  <img src="docs/letter.png" alt="An e-mail waiting for the user's check" width="34%">
 </p>
 
-## Что умеет
+## What she can do
 
-| | Например, скажите |
+| | For example |
 |---|---|
-| 🖥️ **Программы и окна** | «Открой блокнот», «Сверни все окна» |
-| 📁 **Файлы** | «Найди мою курсовую и расскажи, о чём она» |
-| 🧹 **Рабочий стол** | «Расставь значки по порядку», «Верни значки» |
-| 🌍 **Интернет** | «Какая погода в Праге?», «Какой курс евро?» |
-| 🎵 **Музыка и фильмы** | «Включи спокойный джаз на ютубе» |
-| ✉️ **Письма** | «Напиши хозяину, что протекает кран» |
-| 🖱️ **Мышь и клавиатура** | «Нажми кнопку Сохранить» |
-| 👀 **Экран** | «Что у меня на экране?» |
-| ⏰ **Память и напоминания** | «Напомни через час выключить духовку» |
+| 🖥️ **Programs and windows** | open Notepad, switch to Word, minimize a window |
+| 📁 **Files** | find a document, read it and answer questions about it, move or rename it |
+| 🧹 **Desktop** | sort the icons, put them back the way they were |
+| 🌍 **Web** | search, weather, exchange rates of the Czech National Bank |
+| 🎵 **Music and films** | play a song on YouTube, pause, full screen |
+| ✉️ **E-mail** | write a draft, change it by voice, send it after your check |
+| 🖱️ **Mouse and keyboard** | press a named button, fill in a field, scroll |
+| 👀 **Screen** | tell what is on the screen and what an error means |
+| ⏰ **Memory and reminders** | remember a fact, remind you in an hour |
 
-Можно попросить несколько дел сразу, она составит план и пройдёт по шагам.
+She can take several tasks in one request: she makes a plan and goes through it step by step.
 
 > [!WARNING]
-> Тортилла получает доступ к файлам, мыши и клавиатуре. Перед опасными действиями она спрашивает «да», письма вы проверяете до отправки, а платежи, покупки и пароли остаются за вами. Это домашний проект, и она может ошибаться.
+> Tortilla has access to your files, mouse and keyboard. She asks for a "yes" before risky actions, you check every e-mail before it is sent, and she never presses payment buttons. This is a hobby project and she can be wrong.
 
-## Установка
+## Agents
 
-Понадобятся Windows 11, видеокарта NVIDIA (проверено на 12 ГБ), [Python 3.12](https://www.python.org/downloads/), [Git](https://git-scm.com) и [Ollama](https://ollama.com).
+An agent is Tortilla with a short note about one kind of work. A note is a plain text file, no programming needed:
 
-**1. Программа**
+```text
+Имя: Повар
+Умеет: искать в интернете
+Инструкция:
+- Предлагай одно блюдо, на которое уходит не больше получаса.
+- Сначала назови, что нужно купить, потом шаги по порядку.
+```
+
+This one is a cook: `Имя` is the name, `Умеет` the abilities (here: search the web) and `Инструкция` the instructions (suggest one dish under half an hour, name the shopping first, then the steps). Save it to `vera/agents` and call it: "Повар, что приготовить на ужин?"
+
+Three agents are included:
+
+| Agent | What it does |
+|---|---|
+| **Учитель** (Teacher) | explains a topic simply, corrects texts, asks a question to check |
+| **Секретарь** (Secretary) | turns a message into a short e-mail |
+| **Искатель** (Researcher) | always searches the web first, saves the result to a note |
+
+An agent can choose only the abilities listed in its note. The confirmations and the ban on payments apply to every agent.
+
+## Installation
+
+You need Windows 11, an NVIDIA graphics card (tested with 12 GB), [Python 3.12](https://www.python.org/downloads/), [Git](https://git-scm.com) and [Ollama](https://ollama.com).
+
+**1. The program**
 
 ```powershell
 git clone https://github.com/Richard58698/TurtlueAI.git
@@ -58,81 +84,80 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-**2. Мозг**
+**2. The brain**
 
 ```powershell
 ollama pull qwen3-vl:8b-instruct
 ollama create vera -f vera\Modelfile
 ```
 
-**3. Голос и слух**
+**3. Voice and hearing**
 
 ```powershell
 .venv\Scripts\python -c "from huggingface_hub import snapshot_download as d; d('Qwen/Qwen3-TTS-12Hz-0.6B-Base'); d('mobiuslabsgmbh/faster-whisper-large-v3-turbo')"
 ```
 
-## Запуск
+**4. Start**
 
 ```powershell
 .venv\Scripts\pythonw vera\app.py
 ```
 
-Нажмите на сферу или `Ctrl+Shift+Пробел` и говорите. Можно и печатать.
+Click the sphere or press `Ctrl+Shift+Space` and speak. Typing works too.
 
 <details>
-<summary><b>Мозг в Docker</b></summary>
+<summary><b>The brain in Docker</b></summary>
 
 <br>
 
-Откройте Docker Desktop и запустите программу с `--docker`:
+Open Docker Desktop and start the program with `--docker`:
 
 ```powershell
 .venv\Scripts\pythonw vera\app.py --docker
 ```
 
-В первый раз скачается контейнер Ollama и скопируются модели, это надолго. Окно, голос и микрофон остаются в Windows.
+The first start downloads the Ollama container and copies the models, which takes a while. The window, the voice and the microphone stay in Windows.
 
 </details>
 
-## Черепашка
+## The turtle
 
-На поле ввода живёт черепашка. Она гуляет, ловит бабочек, бежит к тексту, который вы печатаете, носит лупу, пока Тортилла ищет, и засыпает в тишине. А ещё разыгрывает истории:
+A turtle lives on the input field. She walks, chases butterflies, runs to the text you are typing, carries a magnifier while Tortilla searches and falls asleep when it is quiet. She also acts out little stories:
 
 <p align="center">
-  <img src="docs/turtle.gif" alt="Девять историй черепашки" width="100%">
+  <img src="docs/turtle.gif" alt="Nine stories of the turtle" width="100%">
 </p>
 
-Нажмите на неё, и полетят сердечки. Правая кнопка мыши открывает список историй.
+Click her for hearts, right-click to choose a story.
 
-## Настройка под себя
+## How it works
 
-| Что поменять | Где |
+```mermaid
+flowchart LR
+    M[Microphone] --> W[Whisper<br>speech to text]
+    W --> B[Qwen3-VL in Ollama<br>chooses what to do]
+    A[Agent note] -.-> B
+    B --> T[Tools<br>files, windows, web, mail]
+    T --> B
+    B --> V[Qwen3-TTS<br>text to speech]
+    V --> S[Speakers]
+```
+
+Text from web pages, documents and the screen is read by a separate request that has no tools, so it is treated as data and not as commands.
+
+| File in `vera/` | Responsible for |
 |---|---|
-| Характер, правила, настройки мозга | [`vera/Modelfile`](vera/Modelfile), потом `ollama create vera -f vera\Modelfile` |
-| Голос | [`vera/voice/`](vera/voice): образец `reference.wav` и его текст `reference.txt` |
-| Как часто черепашка играет | `PAUSE`, `STORY` и `NAP` в [`vera/turtle_pet.py`](vera/turtle_pet.py) |
-| Своя история для черепашки | [`vera/turtle_stories.py`](vera/turtle_stories.py), подсказка в начале файла |
-| Цвета и шрифты | [`vera/design.py`](vera/design.py) |
+| `app.py` | the window and the course of the conversation |
+| `skills.py` | all tools, plans and confirmations |
+| `agents.py`, `agents/` | agents and their notes |
+| `desk.py`, `controls.ps1`, `desktop.ps1` | windows, mouse, keyboard, desktop icons |
+| `player.py` | music and films |
+| `letters.py`, `letter_window.py` | e-mails and the window for checking them |
+| `vera.py`, `fast_voice.py`, `streaming_reply.py` | hearing, voice and answering in parts |
+| `orb.py`, `turtle_pet.py`, `turtle_stories.py` | the sphere and the turtle |
+| `tray.py` | tray icon and hotkey |
+| `Modelfile` | character, rules and model parameters |
 
-<details>
-<summary><b>Как устроен код</b></summary>
+## Privacy
 
-<br>
-
-| Файл | За что отвечает |
-|---|---|
-| `app.py` | окно и ход разговора |
-| `skills.py` | все умения, планы и подтверждения |
-| `desk.py`, `controls.ps1`, `desktop.ps1` | окна, мышь, клавиатура, значки |
-| `player.py` | музыка и фильмы |
-| `letters.py`, `letter_window.py` | письма и окно проверки |
-| `vera.py`, `fast_voice.py`, `streaming_reply.py` | слух, голос и ответ по частям |
-| `orb.py`, `turtle_pet.py`, `turtle_stories.py` | сфера и черепашка |
-| `tray.py` | значок возле часов и горячая клавиша |
-| `docker/compose.yaml` | мозг в контейнере |
-
-</details>
-
-## Личные данные
-
-Память, напоминания, адреса и любимые сайты лежат в файлах `vera/*.json` на вашем компьютере. Git их пропускает, в репозиторий они не попадут.
+Memory, reminders, addresses and favourite sites are stored in `vera/*.json` on your computer. Git ignores them, and also the agents you write yourself.

@@ -1,4 +1,4 @@
-# torch и torchaudio ставятся отдельно, см. README
+# torch and torchaudio are installed separately, see README
 qwen-tts==0.1.1
 faster-whisper==1.2.1
 sounddevice==0.5.6
