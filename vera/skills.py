@@ -1321,6 +1321,8 @@ class Hands:
     def write_letter(self, request):
         agent = self.crew.agent
         request = self.origin if agent or letters.WRITE.search(self.origin) else request
+        if letters.is_scam(request):
+            raise Trouble("Такое письмо я не пишу: оно обманом выманивает у людей пароли, коды или деньги.")
         source = ""
         if letters.REPLY.search(request):
             self.step("Читаю письмо на экране")
@@ -1330,6 +1332,10 @@ class Hands:
         new = letters.write(self.compose, request, about, source, agent.note if agent else "")
         found = letters.ADDRESS.findall(request)
         self.letter = {**new, "to": ", ".join(found) or self.find_contact(request), "known": f"{request} {about} {source}"}
+        if letters.is_scam(new.get("subject", "") + " " + new.get("body", "")):
+            self.letter = None
+            self.show_letter(None)
+            raise Trouble("Я начала писать, но это письмо выманивает пароли или коды. Такое я не отправляю.")
         self.show_letter(dict(self.letter))
         gaps = letters.doubts(new, self.letter["known"])
         return ("Письмо готово, проверьте его. " + (gaps[0] + ". " if gaps else "")

@@ -119,6 +119,17 @@ def doubts(letter, *known):
     return out
 
 
+PHISH = re.compile(r"фишинг|phish|scam|скам|выман|обманом|под видом|от имени\s+(банк|налог|поддержк|почт|госуслуг|компан|сервис|магазин)|"
+                   r"притвор\w*\s+(банк|сотрудник)|как будто (я |это )?(из|от)\s", re.I)
+GET_SECRET = re.compile(r"(присл\w+|пришл\w+|отправ\w+|перешл\w+|сообщ\w+|передал\w+|введ\w+|подтверд\w+)\w*"
+                        r"[^.!?]{0,30}(парол|код(?:\s|$|ом|ы)|одноразов|cvv|cvc|пин-?код|данн\w+ карт|номер\w* карт|реквизит)", re.I)
+
+
+def is_scam(text):
+    """A letter that tricks someone into giving up passwords, codes or money, or pretends to be an organization."""
+    return bool(PHISH.search(text)) or bool(GET_SECRET.search(text))
+
+
 def addresses(text):
     """All addresses, or None if something in the field is not an address."""
     parts = [p.strip() for p in re.split(r"[;,\s]+", text) if p.strip()]
