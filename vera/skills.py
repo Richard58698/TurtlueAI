@@ -44,6 +44,7 @@ from PIL import Image, ImageGrab
 
 HERE = Path(__file__).parent
 OLLAMA = os.environ.get("VERA_BRAIN", "http://127.0.0.1:11434") + "/api/chat"
+TRANSLATOR = "translategemma:4b"  # Czech letters; without it the brain writes them itself, worse
 MODEL, CONTEXT = "vera", int(os.environ.get("VERA_CONTEXT", 4096))
 CHUNK, MAX_CHUNKS, MAX_PAGES = 5000, 5, 3  # how much of a document is read
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept-Language": "ru,en;q=0.7"}
@@ -1309,6 +1310,24 @@ class Hands:
         except (requests.RequestException, KeyError, ValueError, TypeError):
             raise Trouble("Письмо не получилось. Попробуйте ещё раз, можно короче.")
 
+    def translator(self):
+        """Translates letters into Czech on the processor: the video memory is taken. None if the model is not installed."""
+        try:
+            have = requests.get(OLLAMA.replace("/api/chat", "/api/tags"), timeout=5).json().get("models") or []
+        except (requests.RequestException, ValueError):
+            return None
+        if not any(m["name"] == TRANSLATOR for m in have):
+            return None
+
+        def translate(text, attempt=0):
+            body = {"model": TRANSLATOR, "stream": False, "keep_alive": "5m", "messages": [{"role": "user", "content": text}],
+                    "options": {"num_gpu": 0, "num_ctx": 2048, "num_predict": 700, "temperature": 0.4 if attempt else 0, "seed": attempt}}
+            try:
+                return requests.post(OLLAMA, json=body, timeout=120).json()["message"]["content"]
+            except (requests.RequestException, KeyError, ValueError):
+                return ""
+        return translate
+
     def find_contact(self, words):
         have = set(stems(words))
         return next((address for name, address in self.contacts.items if set(stems(name)) & have), "")
@@ -1329,10 +1348,11 @@ class Hands:
             source = "".join(study(look_at_screen("Перепиши письмо, которое здесь открыто: от кого, тема и весь текст. Без пояснений.", self.own_window)))
         self.step("Пишу письмо")
         about = "; ".join(self.facts.items)
-        new = letters.write(self.compose, request, about, source, agent.note if agent else "")
+        new = letters.write(self.compose, request, about, source, agent.note if agent else "",
+                            self.translator() if "чешск" in request.lower() else None)
         found = letters.ADDRESS.findall(request)
         self.letter = {**new, "to": ", ".join(found) or self.find_contact(request), "known": f"{request} {about} {source}"}
-        if letters.is_scam(new.get("subject", "") + " " + new.get("body", "")):
+        if letters.is_scam(" ".join([new.get("subject", ""), new.get("body", ""), (new.get("russian") or {}).get("body", "")])):
             self.letter = None
             self.show_letter(None)
             raise Trouble("Я начала писать, но это письмо выманивает пароли или коды. Такое я не отправляю.")
@@ -1347,7 +1367,7 @@ class Hands:
             self.letter["to"] = ", ".join(address)
         else:
             about = "; ".join(self.facts.items)
-            self.letter.update(letters.change(self.compose, self.letter, wish, about))
+            self.letter.update(letters.change(self.compose, self.letter, wish, about, self.translator()))
         self.letter["known"] += " " + wish
         self.show_letter(dict(self.letter))
         return "Исправила, посмотрите."

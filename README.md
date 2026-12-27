@@ -91,6 +91,12 @@ ollama pull qwen3-vl:8b-instruct
 ollama create vera -f vera\Modelfile
 ```
 
+Optional, for e-mails in Czech (3.3 GB, runs on the processor). Without it she writes them herself, with more mistakes:
+
+```powershell
+ollama pull translategemma:4b
+```
+
 **3. Voice and hearing**
 
 ```powershell
@@ -117,6 +123,12 @@ Open Docker Desktop and start the program with `--docker`:
 ```
 
 The first start downloads the Ollama container and copies the models, which takes a while. The window, the voice and the microphone stay in Windows.
+
+The translator for Czech e-mails goes into the container too:
+
+```powershell
+docker exec vera-brain ollama pull translategemma:4b
+```
 
 </details>
 
@@ -152,7 +164,7 @@ Text from web pages, documents and the screen is read by a separate request that
 | `agents.py`, `agents/` | agents and their notes |
 | `desk.py`, `controls.ps1`, `desktop.ps1` | windows, mouse, keyboard, desktop icons |
 | `player.py` | music and films |
-| `letters.py`, `letter_window.py` | e-mails and the window for checking them |
+| `letters.py`, `letter_window.py` | e-mails, their translation into Czech and the window for checking them |
 | `vera.py`, `fast_voice.py`, `streaming_reply.py` | hearing, voice and answering in parts |
 | `orb.py`, `turtle_pet.py`, `turtle_stories.py` | the sphere and the turtle |
 | `tray.py` | tray icon and hotkey |
